@@ -31,7 +31,7 @@ test('density is empty without measured dwell and grows only at measured locatio
 test('time weighting never invents dwell through camera loss or at session start',()=>{
  assert.equal(sampleWeight(null,{at:1000}),0);
  assert.equal(sampleWeight({at:1000},{at:1100}),.1);
- assert.equal(sampleWeight({at:1000},{at:9000}),.15);
+ assert.equal(sampleWeight({at:1000},{at:9000}),0);
  assert.equal(sampleWeight({at:1000},{at:1000}),0);
 });
 test('attention zones correspond to the actual stimulus rectangles',()=>{
@@ -62,4 +62,19 @@ test('invalid timestamps and invalid validation errors cannot be accepted',()=>{
  assert.equal(toMapPoint({x:520,y:500},rect,1050),null);
  const result=validateGaze(Array.from({length:5},()=>Array(12).fill(NaN)),1000,700);assert.equal(result.enough,false);assert.equal(result.passed,false);
  const field=new Float32Array(4000);addDensity(field,{x:NaN,y:.5},.1);addDensity(field,{x:.5,y:.5},Infinity);assert.equal(Math.max(...field),0);
+});
+
+test('invalid map geometry and viewport cannot validate or map gaze',()=>{
+ for(const bad of [null,{...rect,width:Infinity},{...rect,top:NaN}])assert.equal(toMapPoint({x:520,y:500,at:1000},bad,1050),null);
+ assert.equal(validateGaze(Array.from({length:5},()=>Array(12).fill(0)),0,800).passed,false);
+});
+test('dwell rejects invalid, backwards and discontinuous timestamps',()=>{
+ for(const at of [NaN,Infinity,undefined,900,1351])assert.equal(sampleWeight({at:1000},{at}),0);
+ assert.equal(sampleWeight({at:1000},{at:1200}),.15);
+});
+test('gaze movement proxy is consistent across sample rates',async()=>{
+ const {gazeStability}=await import('./gaze.js');
+ const origin={x:.5,y:.5,at:1000};
+ assert.ok(Math.abs(gazeStability(origin,{x:.52,y:.5,at:1100})-gazeStability(origin,{x:.54,y:.5,at:1200}))<1e-8);
+ assert.equal(gazeStability(origin,{x:.6,y:.5,at:2000}),null);
 });

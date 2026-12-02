@@ -26,3 +26,38 @@ test('sample CSV exports numerical data only and excludes invalid numbers',()=>{
  const csv=samplesCSV([{t:1,x:.5,y:.4,viewportX:100,viewportY:200,state:0,weight:.1},{t:2,x:NaN}]);
  assert.equal(csv.split('\n')[1],'1,0.5,0.4,100,200,0,0.1');assert.ok(!csv.includes('NaN'));assert.equal(csv.split('\n')[0],'t,x,y,viewportX,viewportY,state,weight');
 });
+
+test('tracking gaps cannot satisfy sustained state evidence',()=>{
+ const model=new EngagementEstimator();
+ model.update({at:0,stability:0,idle:100,tabSwitch:false});
+ assert.equal(model.update({at:10000,stability:0,idle:100,tabSwitch:false}).state,0);
+ let result;for(let at=10100;at<=12100;at+=100)result=model.update({at,stability:0,idle:100,tabSwitch:false});
+ assert.equal(result.state,2);
+});
+test('explicit interruption resets candidate timing even across a short pause',()=>{
+ const model=new EngagementEstimator();
+ for(let at=0;at<2000;at+=100)model.update({at,stability:0,idle:100,tabSwitch:false});
+ model.interrupt();
+ assert.equal(model.update({at:2100,stability:0,idle:100,tabSwitch:false}).state,0);
+});
+test('invalid or repeated inference timestamps never create estimates',()=>{
+ const model=new EngagementEstimator();
+ assert.equal(model.update({at:NaN,stability:50,idle:0}),null);
+ model.update({at:100,stability:50,idle:0});
+ assert.equal(model.update({at:100,stability:50,idle:0}),null);
+ assert.equal(model.update({at:99,stability:50,idle:0}),null);
+ assert.equal(model.update({at:200,stability:50,idle:NaN}),null);
+});
+test('stability smoothing has the same time constant at different sample rates',()=>{
+ const run=step=>{const model=new EngagementEstimator();model.update({at:0,stability:100,idle:0});for(let at=step;at<=1000;at+=step)model.update({at,stability:0,idle:0});return model.stability;};
+ assert.ok(Math.abs(run(100)-run(200))<1e-9);
+});
+test('heuristic inputs are bounded and exports identify MOSAIC',()=>{
+ const model=new EngagementEstimator();const result=model.update({at:0,stability:1000,idle:0});assert.equal(result.stability,100);assert.equal(result.probs.reduce((a,b)=>a+b),100);
+ const report=makeSessionReport({id:'test',data:{time:0,zones:[0,0,0]},samples:[]});assert.equal(report.application,'MOSAIC');assert.equal(report.summary.attentionScore,null);
+});
+test('a first isolated gaze point cannot produce a stability-based estimate',()=>{
+ const model=new EngagementEstimator();
+ assert.equal(model.update({at:0,stability:null,idle:0}),null);
+ assert.equal(model.lastAt,null);
+});

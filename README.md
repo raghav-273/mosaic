@@ -67,7 +67,7 @@ Open the local address printed by Vite. During `npm install`, the `postinstall` 
 1. **Participant setup:** In **Settings**, enter a study title and pseudonymous participant code.
 2. **Camera check:** Enable the camera with the participant's face centered, both eyes visible, and stable lighting.
 3. **Calibration & alignment:** Select **Calibrate participant → Begin calibration** and follow 9 targets without clicking (`20` distinct usable eye frames per target after a `900 ms` settling period). Three alignment targets then compare the WebGazer baseline against the 13-feature iris/head ridge model and fit a bounded translation correction (capped at `25%` of viewport width/height).
-4. **Held-out validation:** Follow 5 unseen targets excluded from training, penalty tuning, model selection, and bias fitting (`>= 10` predictions per target). Validation passes when median error meets the viewport target (`8%` of viewport diagonal, bounded to `45–120 CSS px`). Adequate but imprecise runs allow explicitly continuing as an approximate session with a visible error warning; missing or invalid samples never permit starting a session.
+4. **Held-out validation:** Follow 5 unseen targets excluded from training, penalty tuning, model selection, and bias fitting (`>= 10` predictions per target). Validation passes only when every target’s median error meets the viewport target (`8%` of viewport diagonal, bounded to `45–120 CSS px`). Adequate but imprecise runs allow explicitly continuing as an approximate session with a visible error warning; missing or invalid samples never permit starting a session.
 5. **Data capture:** Start the session. The reading stimulus displays with the gaze overlay hidden by default so visual feedback does not pull attention. Use **Pause/Resume** or **End Session** as needed.
 6. **Export:** Download the PNG attention map, JSON session report, CSV gaze sample log, and calibration accuracy report before resetting or reloading.
 
@@ -114,3 +114,42 @@ See [GAZE_METHOD.md](GAZE_METHOD.md) and the in-app **Methods** view for exact f
 <!-- TODO: Add a LICENSE file to the repository and specify the project license here -->
 
 Upstream vendored dependencies carry their own licenses: **WebGazer 3.5.3** (`GPL-3.0-or-later`) and **TensorFlow.js / MediaPipe Face Mesh** (`Apache-2.0`). See [GAZE_METHOD.md](GAZE_METHOD.md) for citations and license notices before redistributing bundled assets.
+
+## Implementation audit and demonstration notes
+
+This repository is the **MOSAIC browser implementation**. The supplied Phase-1 report and presentation are historical planning documents, not evaluation results for this application. Their 24-feature Gradient Boosting classifier, four-state fatigue classification, SHAP attribution, Python backend, 78% accuracy, sub-100 ms latency, and automatic blind-spot counts are **not implemented or validated here**. The current application uses calibrated gaze regression and three transparent engagement heuristics. Do not present the historical targets as achieved results.
+
+### What is measured and what is inferred
+
+- Camera landmarks feed participant-specific screen-coordinate regression. Those coordinates are **estimates**, with independent calibration error disclosed.
+- Clicks, throttled scroll events, visibility changes, and idle time are app-wide browser events, including researcher controls. Keyboard activity updates idle time; key contents are never stored. The canvas stimulus is a visual reading task, not an interactive website.
+- Movement stability is a normalized movement proxy, not detected fixations or comprehension. It accounts for the sample interval; exponential smoothing uses elapsed time. Stable gaze can also occur without engagement.
+- Classification needs a pair of consecutive usable gaze points. An isolated point remains in the sample log with `state: null` (blank in CSV) and zero dwell. It contributes no engagement score. Schema version 2 reports `evaluatedSamples` separately from `gazeSamples`; score averages and attentive percentages use only evaluated samples. No-signal intervals are never labeled distracted or disengaged by default.
+- A state change needs two seconds of continuous evidence. Tracking gaps over 350 ms, hidden tabs, and pause/resume interrupt this timer. Long gaps add no dwell. Recent tab-return context applies for eight seconds; tab visibility alone cannot establish a cognitive state.
+- Session duration includes hidden-tab time while recording, excludes explicit pauses, and is distinct from observed dwell. Attention timelines include retained, classified samples only. They are sample shares, not percentages of total session duration.
+- Heatmap reset clears map samples, region dwell, and region-visit averages, while total session dwell and the sample log remain intact. Exports disclose these separate scopes. Camera shutdown clears calibration and learned participant gaze models from application state.
+
+### Demo checklist
+
+1. Run on localhost or HTTPS. Use a desktop viewport and keep it unchanged after calibration; mobile layouts are supported but precise webcam tracking on mobile is unverified.
+2. Explain local camera processing and ask the participant to enable their camera. Denial, a busy camera, and missing devices show recovery guidance.
+3. Calibrate and review held-out error. Approximate calibration is explicitly labeled and must not be described as validated precision.
+4. Record a short reading session; try pausing, a tab switch, and temporary face loss. Return to the stimulus before interpreting the estimate.
+5. End the session and export before starting another session, resetting, or reloading. Downloads contain potentially identifying study metadata and gaze traces; use pseudonymous participant codes.
+6. Use **P** for presentation, **Esc** to exit. Modal dialogs support Escape, keyboard focus containment, and focus restoration.
+
+The existing PDFs include personal contact details. Review/redact them before publishing a portfolio repository. They are not included in the Vite production output. No credentials or application-side upload/storage calls were found in the reviewed first-party source; this is a source review, not a runtime network audit. The application has no backend or persistent session storage. Exported files remain on the user's device until deleted.
+
+### Verification status
+
+`npm test`, `npm run check:ui`, and `npm run build` are the reproducible checks. There is no configured lint command; the UI check is a server-render check, not an interaction/accessibility audit. Browser and physical-camera verification remain outstanding because browser access was rejected by automatic approval review under the workspace spend cap. `npm audit` was attempted but registry DNS was unavailable; dependency vulnerability status is therefore unverified. Run `npm audit` on a network-connected machine before distribution. No dependencies were added during this audit.
+
+## Workspace design and navigation
+
+Live Analysis places the stimulus and participant feed before the metric summary. The readiness strip separates camera connection, calibration precision, and recording status; heuristic scores are never labeled as confidence. Overview summarizes the current session, Maps explores spatial dwell, Insights shows temporal evidence, Reports holds the latest completed session, and Settings owns study configuration and reset controls.
+
+Each screen has a shareable hash URL (for example `#/live` or `#/reports`). Back/forward navigation restores the selected screen and its remembered scroll position without resetting the camera, session, or map. Opening a URL in a fresh tab starts a fresh in-memory application; sessions are not restored from URLs. Leaving the stimulus view during recording shows an explicit reminder that only the timer and browser telemetry continue on review screens.
+
+The charcoal/cyan/violet theme uses shared flat surfaces, restrained borders, readable secondary text, and a horizontal labeled navigation bar on mobile. Motion is limited to screen headings, dialogs, notifications, and the startup indicator; live cards and gaze overlays do not animate on entry. Reduced-motion preferences disable these effects. The heatmap can be inspected with arrow keys after focusing the canvas; timeline values are also available in a keyboard-accessible table. Calibration lists its three stages and exposes progress to assistive technology. PNG exports show a preparation state and prevent duplicate requests while encoding.
+
+This refinement changes presentation and navigation only; gaze regression, filtering, calibration sampling, classification, and retention rules are unchanged. Visual layout, browser history interaction, and physical camera operation still require browser verification; server-render checks do not substitute for that review.

@@ -16,9 +16,14 @@ try {
  for(const label of ['Live Analysis','Session Reports','Present','Compare','Focus view','Participant calibration required','Attention workspace','Learning experience study'])assert.ok(app.includes(label),`Missing control: ${label}`);
  assert.match(app,/<button[^>]*disabled=""[^>]*>.*?Start Session/s);
  assert.ok(!app.includes('SIMULATED GAZE'));
+ assert.ok(app.includes('MOSAIC'));assert.ok(!app.includes('FOCUSLAB'));
+ assert.ok(app.includes('Skip to workspace'));assert.ok(app.includes('Signal readiness'));assert.ok(app.includes('href="#/reports"'));assert.ok(app.includes('aria-current="page"'));assert.ok(app.includes('INSPECT WITH POINTER OR ARROW KEYS'));assert.ok(app.includes('Awaiting gaze evidence'));
+ assert.ok(!app.includes('TOP ZONE'));
+ assert.ok(render(SessionTrend,{samples:[{t:1,state:null},{t:NaN,state:0}],duration:10}).includes('A session tells a story.'));
+ const ended=render(Workflow,{camera:false,calibration:null,status:'ENDED'});assert.match(ended,/class="current"><span>04/);
  assert.ok(render(SessionTrend).includes('A session tells a story.'));
  const samples=[{t:1,state:0},{t:1.01,state:1},{t:5,state:0}];
- const chart=render(SessionTrend,{samples,duration:10});assert.ok(chart.includes('50% attentive'));assert.ok(chart.includes('<rect'));
+ const chart=render(SessionTrend,{samples,duration:10});assert.ok(chart.includes('50% attentive'));assert.ok(chart.includes('<rect'));assert.ok(chart.includes('Inspect timeline values'));assert.ok(chart.includes('<table>'));
  assert.ok(render(RegionOverview,{zones:[0,0,0],samples:0,dwell:0}).includes('No region dwell recorded'));
  assert.ok(render(RegionOverview,{zones:[1,2,1],samples:30,dwell:1}).includes('50%'));
  assert.ok(render(ReportView).includes('Open Live Analysis'));

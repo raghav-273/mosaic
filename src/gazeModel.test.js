@@ -46,3 +46,8 @@ test('model comparison retains baseline unless geometry reduces alignment error'
  assert.equal(selectEstimator(groups.map(g=>({...g,samples:g.samples.map(p=>({...p,geometry:null}))}))).kind,'webgazer');
  assert.equal(selectEstimator([]).error,Infinity);
 });
+
+test('malformed landmark dimensions and coordinates are rejected',()=>{
+ for(const width of [NaN,Infinity,0])assert.equal(extractEyeGeometry(landmarks(),width,480).ok,false);
+ const points=landmarks();points[468]=[];assert.equal(extractEyeGeometry(points,640,480).ok,false);
+});

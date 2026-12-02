@@ -3,9 +3,9 @@
 import {median} from './gaze.js';
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function extractEyeGeometry(p,width,height){
- if(!p||p.length<478||width<=0||height<=0)return {ok:false,reason:'Refined iris landmarks unavailable'};
+ if(!p||p.length<478||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return {ok:false,reason:'Refined iris landmarks unavailable'};
  const needed=[1,33,133,159,145,362,263,386,374,468,473];
- if(needed.some(i=>!p[i]||!p[i].every(Number.isFinite)))return {ok:false,reason:'Invalid face landmarks'};
+ if(needed.some(i=>!Array.isArray(p[i])||p[i].length<2||!p[i].every(Number.isFinite)))return {ok:false,reason:'Invalid face landmarks'};
  function eye(a,b,upper,lower,iris){
   const dx=b[0]-a[0],dy=b[1]-a[1],w=Math.hypot(dx,dy);
   return {w,x:((iris[0]-a[0])*dx+(iris[1]-a[1])*dy)/(w*w),y:((iris[0]-(a[0]+b[0])/2)*(-dy)+(iris[1]-(a[1]+b[1])/2)*dx)/(w*w),open:distance(upper,lower)/w};
