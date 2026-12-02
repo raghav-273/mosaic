@@ -142,7 +142,7 @@ The existing PDFs include personal contact details. Review/redact them before pu
 
 ### Verification status
 
-`npm test`, `npm run check:ui`, and `npm run build` are the reproducible checks. There is no configured lint command; the UI check is a server-render check, not an interaction/accessibility audit. Browser and physical-camera verification remain outstanding because browser access was rejected by automatic approval review under the workspace spend cap. `npm audit` was attempted but registry DNS was unavailable; dependency vulnerability status is therefore unverified. Run `npm audit` on a network-connected machine before distribution. No dependencies were added during this audit.
+`npm test`, `npm run check:ui`, and `npm run build` are the reproducible checks. There is no configured lint command; the UI check is a server-render check, not an interaction/accessibility audit. The running workspace was inspected at desktop and phone widths. Comparison, focus mode, navigation history, and the empty insights view were exercised in the browser. Participant calibration and recording still require a physical-camera walkthrough. `npm audit` was attempted but registry DNS was unavailable; dependency vulnerability status is therefore unverified. Run `npm audit` on a network-connected machine before distribution. No dependencies were added during this audit.
 
 ## Workspace design and navigation
 
@@ -152,4 +152,4 @@ Each screen has a shareable hash URL (for example `#/live` or `#/reports`). Back
 
 The charcoal/cyan/violet theme uses shared flat surfaces, restrained borders, readable secondary text, and a horizontal labeled navigation bar on mobile. Motion is limited to screen headings, dialogs, notifications, and the startup indicator; live cards and gaze overlays do not animate on entry. Reduced-motion preferences disable these effects. The heatmap can be inspected with arrow keys after focusing the canvas; timeline values are also available in a keyboard-accessible table. Calibration lists its three stages and exposes progress to assistive technology. PNG exports show a preparation state and prevent duplicate requests while encoding.
 
-This refinement changes presentation and navigation only; gaze regression, filtering, calibration sampling, classification, and retention rules are unchanged. Visual layout, browser history interaction, and physical camera operation still require browser verification; server-render checks do not substitute for that review.
+This refinement changes presentation and navigation only; gaze regression, filtering, calibration sampling, classification, and retention rules are unchanged. The reading stimulus uses an illustrated contour map. Its navigation, main text, and action occupy the same normalized regions used for dwell analysis. Attention Maps can display their boundaries.

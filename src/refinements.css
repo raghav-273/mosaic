@@ -154,3 +154,112 @@ main:focus {outline:none}.toast{background:var(--surface-raised);border-color:#5
 .calibration-stages{list-style:none;padding:0;margin:24px 0;display:grid;gap:0;border-top:1px solid var(--line)}
 .calibration-stages li{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.calibration-stages b{font:12px monospace;color:var(--violet)}.calibration-stages span{font-size:13px}.calibration-stages small{display:block;color:var(--muted);margin-top:3px;font-size:11px}
 @media(max-width:760px){.view-notice{flex-wrap:wrap}.view-notice p{min-width:70%}.view-notice button{margin-left:30px}}
+
+/* Observation desk: a paper reading plate in a graphite instrument housing. */
+:root {
+  --bg:#141817; --surface:#1a201e; --surface-raised:#252d29;
+  --instrument:#1b211e; --line:#36403a; --text:#eeeee4;
+  --muted:#a6b2aa; --cyan:#c0dda2; --violet:#bac4dc;
+  --radius:3px;
+}
+body {background:var(--bg);font-family:Inter,"Helvetica Neue",sans-serif}
+aside {background:#101412;padding-top:30px}
+.brand {gap:12px;font-size:29px;font-weight:550;letter-spacing:-1.4px}
+.mosaic-mark {display:grid;grid-template-columns:repeat(2,11px);gap:2px;transform:rotate(-8deg)}
+.mosaic-mark i {height:11px;background:var(--cyan);border-radius:6px 1px}
+.mosaic-mark i:nth-child(2),.mosaic-mark i:nth-child(3){border-radius:1px 6px;background:#799876}
+.brand-sub {margin:5px 0 36px 37px;color:#a4b5a6;text-transform:none;font:12px Georgia,serif;letter-spacing:.4px}
+nav a {border-radius:2px;letter-spacing:.05px}
+nav a.active {color:#deebd2;background:#273229;box-shadow:inset 2px 0 #bddea2}
+nav a.active:after {display:none}
+nav a:hover {background:#202722}
+nav a:nth-last-child(2){margin-top:20px;border-top:1px solid var(--line);border-radius:0}
+.device-note {display:flex;align-items:center;gap:9px;font-size:12px;color:#d0daca}
+.sidebar-bottom>small{display:block;margin:7px 0;color:var(--muted);font-size:11px}
+header {height:50px;background:var(--bg);border:0}
+.page-title {margin-bottom:22px;padding:0}
+.page-title h1,.report-cover h2,.report-empty h2,.method-heading h2,.calibration-result h1,.summary h1 {
+ font:normal clamp(30px,3vw,45px)/1.12 Georgia,serif;letter-spacing:-1.7px;color:var(--text)
+}
+main {padding-top:12px}.page-title p {font-size:13px}
+.session-bar {background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;margin:0 0 20px}
+.live-grid {align-items:start;grid-template-columns:minmax(0,1fr) minmax(235px,26%);gap:20px}
+.attention-panel {border-color:#454e46;background:var(--instrument);box-shadow:none}
+.panel-title {min-height:50px;padding:13px 16px;border-color:var(--line)}
+.attention-panel .panel-title {padding:11px 16px;gap:8px}
+.panel-title h2 {letter-spacing:-.3px;font-size:15px;font-weight:550}
+.segmented {background:#141915;border-color:#3c453d}
+.segmented button.selected {color:#edf6e8;background:#354335;box-shadow:inset 0 -2px var(--cyan)}
+.stimulus-instructions {background:#222923;font-size:11px;padding:10px 16px;color:#c3cdc1}
+.plate-bed {padding:18px;background:#242b28}
+.canvas-wrap {background:transparent;border:0;border-radius:0;margin:0;overflow:visible}
+.canvas-wrap canvas {box-shadow:0 4px 12px #0004}
+.map-top,.map-bottom {position:static;display:flex;color:#bdcabe;font:10px monospace;gap:10px}
+.canvas-wrap {display:flex;flex-direction:column}
+.map-top {order:-1;margin-bottom:12px}.map-bottom{margin-top:12px}
+.map-top>span:first-child {background:none;padding:0}
+.map-readout {margin:0 16px;padding:10px 0;font-size:9px}
+.map-footer {padding:5px 16px}
+.instrument-side {display:grid;gap:14px;min-width:0}
+.instrument-side .calibration-banner {display:grid;margin:0;padding:18px;background:#263329;border:1px solid #52664d;gap:14px}
+.instrument-side .calibration-banner>div {align-items:flex-start}.instrument-side .calibration-banner button{flex:1}
+.instrument-side .calibration-banner strong{font-size:14px}.instrument-side .calibration-banner small{line-height:1.5}
+.participant {background:var(--surface)}
+.participant-visual {height:128px;margin:0 16px;background:#151a17;border:1px solid #344036}
+.camera-empty {gap:4px}.camera-empty p,.camera-empty strong{display:none}
+.camera-empty svg {color:#849583;opacity:1}
+.feed-badge {background:#161d18;border:0;color:#b7c5b6}
+.participant-details {padding:14px 16px 4px}.participant-details span{font-size:11px}
+.instrument-side .signal-strip {margin:0;display:block;border:0;padding:0 5px}
+.instrument-side .signal-strip>div {padding:7px 0;border-bottom:1px solid var(--line)}
+.instrument-side .signal-strip span {display:flex;align-items:baseline;gap:10px;justify-content:space-between;width:100%}
+.instrument-side .signal-strip strong {text-align:right;margin:0;font-size:11px}
+.instrument-telemetry {background:transparent}
+.metrics,.report-metrics {border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.metric {background:none}.metric-value,.report-metrics strong{font-family:Georgia,serif}
+.study-settings,.controls,.methods .method-grid article,.distribution,.insights,.research-chart,.region-overview,.report-empty,.report-cover {background:var(--surface)}
+.methods .method-grid {gap:0;border-top:1px solid var(--line)}
+.methods .method-grid article {border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+.method-grid h3,.region-ring strong,.chart-empty strong,.report-metrics strong,.state-title h3{font-family:Georgia,serif}
+.region-ring {border-radius:50%;background:#353f37}.region-ring>div{background:var(--surface)}
+.report-empty {text-align:left;border-left:3px solid var(--cyan);padding:34px}
+.report-empty p {margin:12px 0 20px}.report-formats{justify-content:flex-start}
+.calibration-result {max-width:640px;border-top:3px solid var(--cyan);background:var(--surface);padding:32px}
+.calibration-result>svg {margin-bottom:14px}
+.calibration-stages {grid-template-columns:repeat(3,1fr);gap:16px}.calibration-stages li{display:grid;gap:8px}
+.focus-mode .instrument-side {display:none}
+.focus-mode .plate-bed,.presenting .plate-bed {padding:12px}
+@media(min-width:1001px){aside{width:190px}.shell{margin-left:190px}.focus-mode .shell,.presenting .shell{margin-left:0}}
+@media(max-width:1000px) and (min-width:761px){.brand{font-size:0}.live-grid{grid-template-columns:minmax(0,1fr) 225px}}
+@media(max-width:760px){
+ aside{position:relative;top:auto;padding:10px 14px 6px}.brand-sub{display:none}
+ aside .brand{display:flex;justify-content:flex-start;font-size:21px;margin:0 0 4px 5px}
+ .mosaic-mark{grid-template-columns:repeat(2,7px)}.mosaic-mark i{height:7px}
+ nav a:nth-last-child(2){margin-top:0;border:0}nav a{min-height:40px}
+ header{height:40px}.page-title{margin-bottom:15px}.page-title h1{font-size:30px}
+ .live-grid{grid-template-columns:minmax(0,1fr);gap:16px}.plate-bed{padding:9px}
+ .instrument-side .signal-strip span{justify-content:flex-start}
+ .instrument-side .calibration-banner{grid-template-columns:1fr auto;align-items:center}
+ .calibration-stages{grid-template-columns:1fr;gap:0}.calibration-stages li{display:flex}
+ .map-top,.map-bottom{font-size:9px}.session-label>span:nth-child(2){max-width:none}
+ .presenting aside,.focus-mode aside{display:none}
+}
+.plate-image {position:relative}
+.region-overlay {position:absolute;inset:0;pointer-events:none}
+.region-overlay>span {position:absolute;border:1px dashed #303e54;background:#638fc216}
+.region-overlay b {position:absolute;left:-1px;top:-1px;background:#283c42;color:white;font:9px/1.6 monospace;padding:0 4px}
+.guide-control {display:flex;align-items:center;gap:8px;padding:10px 16px;color:var(--muted);font-size:12px}
+.guide-control input {width:16px;height:16px;accent-color:var(--cyan)}
+.coverage {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;margin:24px 0;padding:24px 0;border-block:1px solid var(--line)}
+.coverage h2 {font:24px Georgia,serif}.coverage p,.coverage small{font-size:12px;color:var(--muted)}
+.coverage strong {font:28px Georgia,serif;color:var(--cyan)}.coverage-track{height:7px;background:#363f38;margin:10px 0}.coverage-track i{display:block;height:100%;background:var(--cyan)}
+.calibration-preview {position:relative;aspect-ratio:3.8;background:#161d18;border:1px solid #445446;margin:18px 0}
+.calibration-preview i {position:absolute;transform:translate(-50%,-50%);width:6px;height:6px;background:var(--cyan);border-radius:50%}
+.calibration-preview i:nth-child(5) {outline:1px solid var(--cyan);outline-offset:4px}
+@media(max-width:760px){
+ .brand .mosaic-mark{display:grid}
+ .coverage{grid-template-columns:1fr;gap:12px}
+ .live-grid:has(.instrument-side .calibration-banner) .instrument-side{display:contents}
+ .live-grid:has(.instrument-side .calibration-banner) .calibration-banner{grid-row:1}
+ .focus-mode .live-grid .instrument-side{display:none}
+}
