@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 127.0.0.1",
     "postinstall": "node scripts/copy-gaze-assets.mjs",
     "test": "node --test src/*.test.js",
-    "check:ui": "node scripts/check-ui.mjs"
+    "check:ui": "node scripts/check-ui.mjs",
+    "prebuild": "node scripts/copy-gaze-assets.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

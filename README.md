@@ -124,7 +124,7 @@ This repository is the **MOSAIC browser implementation**. The supplied Phase-1 r
 - Camera landmarks feed participant-specific screen-coordinate regression. Those coordinates are **estimates**, with independent calibration error disclosed.
 - Clicks, throttled scroll events, visibility changes, and idle time are app-wide browser events, including researcher controls. Keyboard activity updates idle time; key contents are never stored. The canvas stimulus is a visual reading task, not an interactive website.
 - Movement stability is a normalized movement proxy, not detected fixations or comprehension. It accounts for the sample interval; exponential smoothing uses elapsed time. Stable gaze can also occur without engagement.
-- Classification needs a pair of consecutive usable gaze points. An isolated point remains in the sample log with `state: null` (blank in CSV) and zero dwell. It contributes no engagement score. Schema version 2 reports `evaluatedSamples` separately from `gazeSamples`; score averages and attentive percentages use only evaluated samples. No-signal intervals are never labeled distracted or disengaged by default.
+- Classification requires two seconds of continuous supporting evidence, including after signal loss. An isolated point remains in the sample log with `state: null` (blank in CSV) and zero dwell. It contributes no engagement score. Schema version 2 reports `evaluatedSamples` separately from `gazeSamples`; score averages and attentive percentages use only evaluated samples. No-signal intervals are never labeled distracted or disengaged by default.
 - A state change needs two seconds of continuous evidence. Tracking gaps over 350 ms, hidden tabs, and pause/resume interrupt this timer. Long gaps add no dwell. Recent tab-return context applies for eight seconds; tab visibility alone cannot establish a cognitive state.
 - Session duration includes hidden-tab time while recording, excludes explicit pauses, and is distinct from observed dwell. Attention timelines include retained, classified samples only. They are sample shares, not percentages of total session duration.
 - Heatmap reset clears map samples, region dwell, and region-visit averages, while total session dwell and the sample log remain intact. Exports disclose these separate scopes. Camera shutdown clears calibration and learned participant gaze models from application state.
@@ -142,7 +142,7 @@ The existing PDFs include personal contact details. Review/redact them before pu
 
 ### Verification status
 
-`npm test`, `npm run check:ui`, and `npm run build` are the reproducible checks. There is no configured lint command; the UI check is a server-render check, not an interaction/accessibility audit. The running workspace was inspected at desktop and phone widths. Comparison, focus mode, navigation history, and the empty insights view were exercised in the browser. Participant calibration and recording still require a physical-camera walkthrough. `npm audit` was attempted but registry DNS was unavailable; dependency vulnerability status is therefore unverified. Run `npm audit` on a network-connected machine before distribution. No dependencies were added during this audit.
+`npm test`, `npm run check:ui`, and `npm run build` are the reproducible checks. There is no configured lint command; the UI check is a server-render check, not an interaction/accessibility audit. The running workspace was inspected at desktop and phone widths. Comparison, focus mode, navigation history, and the empty insights view were exercised in the browser. Participant calibration and recording still require a physical-camera walkthrough. The December 3, 2026 lockfile audit reported zero known npm advisories. Run `npm audit` on a network-connected machine before distribution. No dependencies were added during this audit.
 
 ## Workspace design and navigation
 
@@ -153,3 +153,12 @@ Each screen has a shareable hash URL (for example `#/live` or `#/reports`). Back
 The charcoal/cyan/violet theme uses shared flat surfaces, restrained borders, readable secondary text, and a horizontal labeled navigation bar on mobile. Motion is limited to screen headings, dialogs, notifications, and the startup indicator; live cards and gaze overlays do not animate on entry. Reduced-motion preferences disable these effects. The heatmap can be inspected with arrow keys after focusing the canvas; timeline values are also available in a keyboard-accessible table. Calibration lists its three stages and exposes progress to assistive technology. PNG exports show a preparation state and prevent duplicate requests while encoding.
 
 This refinement changes presentation and navigation only; gaze regression, filtering, calibration sampling, classification, and retention rules are unchanged. The reading stimulus uses an illustrated contour map. Its navigation, main text, and action occupy the same normalized regions used for dwell analysis. Attention Maps can display their boundaries.
+
+
+### Recording and reviewing a study
+
+The Live Analysis signal monitor displays the last twelve seconds of observed tracker status. In Attention Maps, select a region in the inspector to see its measurement boundary. Calibration now includes the per-target frame count and median error for each of the five held-out locations in both the result screen and the JSON record.
+
+Session Reports can replay retained gaze samples or open a previously exported MOSAIC v2 JSON snapshot locally. Use the time slider to inspect the last sample at or before the cursor. After 350 ms without a sample, the marker disappears. Collection gaps break the trail. A file opened for review has no effect on the active session or the camera.
+
+Run `npm ci` and `npm run dev` for development. For a production smoke test, use `npm run build` and `npm run preview`. Both servers bind to loopback by default. The build copies the pinned model assets and WebGazer license into the distribution. Deploy the contents of `dist/` at the root of an HTTPS origin.

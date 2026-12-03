@@ -1,14 +1,15 @@
+import {stimulusId} from './regions.js';
 // Interpretable research heuristic. These scores are not ML probabilities.
 export class EngagementEstimator {
   constructor(){this.reset();}
-  reset(){this.state=0;this.candidate=0;this.since=0;this.stability=75;this.lastAt=null;}
+  reset(){this.state=null;this.candidate=null;this.since=0;this.stability=75;this.lastAt=null;}
   interrupt(){this.lastAt=null;this.candidate=this.state;this.since=0;}
   update({at,stability,idle,tabSwitch}){
     if(!Number.isFinite(at)||!Number.isFinite(stability)||!Number.isFinite(idle)||idle<0)return null;
     if(this.lastAt!==null&&at<=this.lastAt)return null;
     const continuous=this.lastAt!==null&&at-this.lastAt<=350;
     const dt=continuous?at-this.lastAt:100;
-    if(!continuous){this.candidate=this.state;this.since=at;}
+    if(!continuous){this.state=null;this.candidate=null;this.since=at;}
     this.lastAt=at;
     if(Number.isFinite(stability)){
       const bounded=Math.max(0,Math.min(100,stability));
@@ -29,11 +30,12 @@ export class EngagementEstimator {
     const next=evidence.indexOf(Math.max(...evidence));
     if(next!==this.candidate){this.candidate=next;this.since=at;}
     if(at-this.since>=2000)this.state=this.candidate;
+    if(this.state===null)return null;
     return {state:this.state,score:supports[0],probs:supports,stability:Math.round(this.stability)};
   }
 }
 export function makeSessionReport({id,startedAt,participant,calibration,data,samples,dropped=0}){
-  return {schemaVersion:2,application:'MOSAIC',sessionId:id,startedAt,participant,
+  return {schemaVersion:2,application:'MOSAIC',stimulusId,sessionId:id,startedAt,participant,
     exportedAt:new Date().toISOString(),coordinateSystem:'Normalized stimulus (0..1); viewport and validation error in CSS pixels',
     gazeSource:calibration?.estimator||'unavailable',calibration,
     methodology:'Calibrated webcam estimate; rule-based engagement scores are not calibrated probabilities or clinical measurements.',

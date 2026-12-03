@@ -16,13 +16,7 @@ export function validateGaze(groups,width,height) {
   const enough=Number.isFinite(width)&&Number.isFinite(height)&&width>0&&height>0&&groups.length===5 && groups.every(g=>g.length>=10&&g.every(v=>Number.isFinite(v)&&v>=0));
   return {passed:enough&&errors.every(e=>e<=tolerance),error:median(errors),worst:Math.max(...errors),tolerance,enough};
 }
-export function zoneFor(p) {
-  const x=p.x*640,y=p.y*400;
-  if(x>=45&&x<=140&&y>=87&&y<=357)return 0;
-  if(x>=164&&x<=294&&y>=317&&y<=345)return 2;
-  if(x>=164&&x<=575&&y>=98&&y<=291)return 1;
-  return -1;
-}
+export {zoneFor} from './regions.js';
 export function sampleWeight(previous,sample) {
   // Dwell contribution is capped across missing frames; no extrapolation
   // through camera loss, paused sessions, or a hidden tab.

@@ -14,7 +14,7 @@ test('a brief gaze change does not produce an immediate state change',()=>{
 });
 test('engagement reset discards prior participant state',()=>{
  const model=new EngagementEstimator();for(let at=0;at<10000;at+=100)model.update({at,stability:0,idle:100,tabSwitch:false});
- assert.equal(model.state,2);model.reset();assert.equal(model.state,0);assert.equal(model.stability,75);
+ assert.equal(model.state,2);model.reset();assert.equal(model.state,null);assert.equal(model.stability,75);
 });
 test('report discloses retention, calibration and measured denominators',()=>{
  const data={time:20,totalSamples:30,samples:10,ticks:10,scoreTotal:800,attentive:8,events:1,clicks:3,scrolls:4,tabs:1,zones:[.2,1.5,.1],dwell:.3,observedDwell:2};
@@ -30,7 +30,7 @@ test('sample CSV exports numerical data only and excludes invalid numbers',()=>{
 test('tracking gaps cannot satisfy sustained state evidence',()=>{
  const model=new EngagementEstimator();
  model.update({at:0,stability:0,idle:100,tabSwitch:false});
- assert.equal(model.update({at:10000,stability:0,idle:100,tabSwitch:false}).state,0);
+ assert.equal(model.update({at:10000,stability:0,idle:100,tabSwitch:false}),null);
  let result;for(let at=10100;at<=12100;at+=100)result=model.update({at,stability:0,idle:100,tabSwitch:false});
  assert.equal(result.state,2);
 });
@@ -38,7 +38,7 @@ test('explicit interruption resets candidate timing even across a short pause',(
  const model=new EngagementEstimator();
  for(let at=0;at<2000;at+=100)model.update({at,stability:0,idle:100,tabSwitch:false});
  model.interrupt();
- assert.equal(model.update({at:2100,stability:0,idle:100,tabSwitch:false}).state,0);
+ assert.equal(model.update({at:2100,stability:0,idle:100,tabSwitch:false}),null);
 });
 test('invalid or repeated inference timestamps never create estimates',()=>{
  const model=new EngagementEstimator();
@@ -53,7 +53,7 @@ test('stability smoothing has the same time constant at different sample rates',
  assert.ok(Math.abs(run(100)-run(200))<1e-9);
 });
 test('heuristic inputs are bounded and exports identify MOSAIC',()=>{
- const model=new EngagementEstimator();const result=model.update({at:0,stability:1000,idle:0});assert.equal(result.stability,100);assert.equal(result.probs.reduce((a,b)=>a+b),100);
+ const model=new EngagementEstimator();let result;for(let at=0;at<=2000;at+=100)result=model.update({at,stability:1000,idle:0});assert.equal(result.stability,100);assert.equal(result.probs.reduce((a,b)=>a+b),100);
  const report=makeSessionReport({id:'test',data:{time:0,zones:[0,0,0]},samples:[]});assert.equal(report.application,'MOSAIC');assert.equal(report.summary.attentionScore,null);
 });
 test('a first isolated gaze point cannot produce a stability-based estimate',()=>{

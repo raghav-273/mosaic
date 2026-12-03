@@ -13,3 +13,4 @@ const config='runtime:"mediapipe",solutionPath:BP.faceMeshSolutionPath';
 if(!bundle.includes(config))throw new Error('WebGazer detector signature changed: review the iris-model patch.');
 bundle=bundle.replace(config,'runtime:"mediapipe",refineLandmarks:true,maxFaces:1,solutionPath:BP.faceMeshSolutionPath');
 await writeFile(path,bundle);
+await cp('node_modules/webgazer/LICENSE.md','public/vendor/WebGazer-LICENSE.md');
